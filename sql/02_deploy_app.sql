@@ -20,6 +20,8 @@ CREATE OR REPLACE STREAMLIT DESK_MONITOR
     FROM '@SECLENDING.DESK.APP_STAGE'
     MAIN_FILE = 'streamlit_app.py'
     QUERY_WAREHOUSE = COMPUTE_WH
+    RUNTIME_NAME = 'SYSTEM$WAREHOUSE_RUNTIME'   -- explicit: the account default is the container runtime,
+                                                -- which wants pyproject.toml instead of environment.yml (D-012)
     TITLE = 'Securities Lending Desk Monitor'
     COMMENT = 'Desk Overview (read-only reporting) + Desk Ops (RECALL_LOG write-back)';
 
