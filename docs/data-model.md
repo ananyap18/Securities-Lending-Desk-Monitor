@@ -28,7 +28,8 @@ All data is synthetic, and the borrower names are fictional. Database and schema
 | Coverage ratio | COLLATERAL_VALUE ÷ LOAN_VALUE for one loan; Σ collateral ÷ Σ loan value in aggregate. Stored as a fraction. |
 | Minimum coverage | 1.02 (102%). An open loan with coverage below 1.02 is **below minimum**. |
 | Collateral shortfall | For loans below minimum: `1.02 × LOAN_VALUE − COLLATERAL_VALUE`. This is the margin call amount. |
-| Last 30 days | `DATE_KEY ≥ today − 29`, i.e. 30 days including today |
+| As-of date | The last day in `DIM_DATE` (the day `00_setup.sql` ran). Reporting windows anchor here, not on the wall clock, so results are reproducible (D-010) |
+| Last 30 days | `DATE_KEY ≥ as-of date − 29`, i.e. 30 days including the as-of date |
 
 **Simplifications** (mention these up front in an interview): prices are static, collateral isn't re-marked daily, there are no rebates on cash collateral and no partial returns.
 
@@ -49,3 +50,4 @@ The first month and the current month in `V_MONTHLY_REVENUE` are partial, becaus
 - About 2,500 open loans. Roughly 20% of them are below minimum coverage, since collateral is generated at 100–110%.
 - HOT securities carry about 40% of all loans and fees of 100–800 bps, so they dominate revenue and utilisation.
 - GC securities have low utilisation and fees of 5–50 bps.
+- Monthly revenue ramps up over the first ~3 months (Dec–Feb), because every loan starts inside the 365-day window and terms run up to 90 days, so the book is still filling up. It's flat at around 65–73m a month after that. The current month is partial. Treat the early months as a ramp-up, not real growth.

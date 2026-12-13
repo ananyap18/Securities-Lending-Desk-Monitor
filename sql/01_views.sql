@@ -132,10 +132,36 @@ LEFT JOIN borrower_totals t   -- LEFT: keep all 12 borrowers
 -- V_TOP_EARNERS
 -- Grain:   one row per security, top 5 per sector by last 30 days' revenue
 -- Columns: SECTOR, SECURITY_ID, TICKER, DEMAND_TIER, FEE_REVENUE_30D, SECTOR_RANK
--- Rules:   last 30 days = DATE_KEY >= today - 29; RANK() within SECTOR; QUALIFY
+-- Rules:   last 30 days = DATE_KEY >= as-of date - 29 (as-of = MAX(DIM_DATE), D-010); RANK() within SECTOR; QUALIFY
 -- Checks:  C9, C10
 -- ---------------------------------------------------------------------
--- TODO: CREATE OR REPLACE VIEW V_TOP_EARNERS AS ...
+CREATE OR REPLACE VIEW V_TOP_EARNERS AS
+WITH as_of AS (
+    -- Data snapshot date, not the wall clock (D-010)
+    SELECT MAX(DATE_KEY) AS AS_OF_DATE FROM DIM_DATE
+),
+revenue_30d AS (
+    -- Last 30 days including the as-of date (docs/data-model.md); filter before aggregating
+    SELECT
+        f.SECURITY_ID,
+        SUM(f.DAILY_FEE) AS FEE_REVENUE_30D
+    FROM V_DAILY_FEES f
+    CROSS JOIN as_of a
+    WHERE f.DATE_KEY >= DATEADD(day, -29, a.AS_OF_DATE)
+    GROUP BY f.SECURITY_ID
+)
+SELECT
+    s.SECTOR,
+    s.SECURITY_ID,
+    s.TICKER,
+    s.DEMAND_TIER,
+    r.FEE_REVENUE_30D,
+    RANK() OVER (PARTITION BY s.SECTOR
+                 ORDER BY r.FEE_REVENUE_30D DESC, s.SECURITY_ID) AS SECTOR_RANK   -- tiebreaker: exactly 5 per sector (D-008)
+FROM revenue_30d r
+INNER JOIN DIM_SECURITY s   -- only securities that earned in the window can rank
+  ON s.SECURITY_ID = r.SECURITY_ID
+QUALIFY SECTOR_RANK <= 5;   -- filter on the window result without a subquery
 
 
 -- ---------------------------------------------------------------------
@@ -144,6 +170,35 @@ LEFT JOIN borrower_totals t   -- LEFT: keep all 12 borrowers
 -- Columns: YEAR_MONTH, FEE_REVENUE, PREV_MONTH_REVENUE, MOM_CHANGE_RATE
 -- Rules:   LAG() over YEAR_MONTH; MOM_CHANGE_RATE is NULL for the first month
 --          (first and current months are partial; see docs/data-model.md)
--- Checks:  C11, C12
+-- Checks:  C11, C12 (run on the same day as 00_setup.sql)
 -- ---------------------------------------------------------------------
--- TODO: CREATE OR REPLACE VIEW V_MONTHLY_REVENUE AS ...
+CREATE OR REPLACE VIEW V_MONTHLY_REVENUE AS
+WITH months AS (
+    -- Every calendar month in DIM_DATE, so a month with no fees still shows (as 0)
+    SELECT DISTINCT YEAR_MONTH
+    FROM DIM_DATE
+),
+monthly_fees AS (
+    SELECT
+        d.YEAR_MONTH,
+        SUM(f.DAILY_FEE) AS FEE_REVENUE
+    FROM V_DAILY_FEES f
+    INNER JOIN DIM_DATE d
+      ON d.DATE_KEY = f.DATE_KEY
+    GROUP BY d.YEAR_MONTH
+),
+with_prev AS (
+    SELECT
+        m.YEAR_MONTH,
+        COALESCE(r.FEE_REVENUE, 0)                                          AS FEE_REVENUE,
+        LAG(COALESCE(r.FEE_REVENUE, 0)) OVER (ORDER BY m.YEAR_MONTH)        AS PREV_MONTH_REVENUE
+    FROM months m
+    LEFT JOIN monthly_fees r
+      ON r.YEAR_MONTH = m.YEAR_MONTH
+)
+SELECT
+    YEAR_MONTH,
+    FEE_REVENUE,
+    PREV_MONTH_REVENUE,   -- NULL for the first month: there is no prior month
+    (FEE_REVENUE - PREV_MONTH_REVENUE) / NULLIF(PREV_MONTH_REVENUE, 0) AS MOM_CHANGE_RATE   -- fraction (D-005)
+FROM with_prev;

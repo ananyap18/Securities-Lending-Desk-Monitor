@@ -1,3 +1,5 @@
+> **Status (D-009):** Power BI isn't deployed. This spec is now the layout for the Streamlit **Desk Overview** tab: the same three questions, metrics and reconciliation, built from the SQL views.
+
 # Power BI report spec
 
 Three pages, one question per page. Measures come from `powerbi/measures.dax`.
@@ -16,11 +18,11 @@ All relationships are one-to-many, single direction, from dimension to fact. Hid
 
 ## Page 1: Desk Overview — "How is the desk earning?"
 
-- KPI cards: Total Revenue, Revenue MTD, Revenue MoM %, Utilisation %
+- KPI cards: Total Revenue, Revenue MTD, Revenue MoM % Last Full Month, Utilisation % (note: utilisation is as of today; the date slicer doesn't apply)
 - Line chart: Total Revenue by DIM_DATE[DATE_KEY] (or by month), split by DEMAND_TIER
 - Bar chart: Total Revenue by SECTOR
 - Slicer: date range
-- Footnote: the first and current months are partial
+- Footnote: the first and current months are partial, and Dec–Feb is book ramp-up (see docs/data-model.md)
 
 ## Page 2: Borrower Risk — "Who owes us collateral?"
 
@@ -50,3 +52,6 @@ All relationships are one-to-many, single direction, from dimension to fact. Hid
 |---|---|---|
 | Total revenue, all dates | [Total Revenue] | `SELECT SUM(DAILY_FEE) FROM V_DAILY_FEES` |
 | Collateral shortfall | [Collateral Shortfall] | `SELECT SUM(COLLATERAL_SHORTFALL) FROM V_BORROWER_RISK` |
+| Loans below minimum | [Loans Below Min] | `SELECT SUM(LOANS_BELOW_MIN) FROM V_BORROWER_RISK` |
+| Utilisation per security | [Utilisation %] by TICKER | `SELECT TICKER, UTILISATION_RATE FROM V_UTILISATION` |
+| Revenue by month | [Total Revenue] by YEAR_MONTH | `V_MONTHLY_REVENUE.FEE_REVENUE` (MoM matches except the current month: DAX compares the same days of the prior month, SQL the full prior month) |

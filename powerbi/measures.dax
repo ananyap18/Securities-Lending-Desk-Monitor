@@ -1,6 +1,7 @@
 // =====================================================================
 // measures.dax: the source of truth for every Power BI measure
-// Write the measures here first, run dax-reviewer, then paste them into Power BI.
+// Reviewed by dax-reviewer. Not deployed (D-009): kept as the metric design reference
+// and for interview discussion. The Streamlit Overview tab computes the same metrics in SQL.
 // Definitions: docs/data-model.md   Patterns: .agents/skills/powerbi-dax
 // =====================================================================
 //
@@ -10,7 +11,10 @@
 // [Total Revenue]        | sum of DAILY_FEE                              | $ #,0
 // [Revenue MTD]          | month-to-date [Total Revenue]                 | $ #,0
 // [Revenue Prev Month]   | [Total Revenue] for the previous month        | $ #,0
-// [Revenue MoM %]        | change vs the previous month                  | 0.0%
+// [Revenue MoM %]        | change vs the previous month (one month in    | 0.0%
+//                        | context only; BLANK otherwise)                |
+// [Revenue MoM % Last Full Month] | MoM for the latest complete month,   | 0.0%
+//                        | for the KPI card                              |
 //
 // ---- Utilisation (FACT_LOAN open loans; as of today) -----------------
 // [On Loan Qty]          | sum of QUANTITY where STATUS = "OPEN"         | #,0
@@ -21,6 +25,7 @@
 // [Open Exposure]        | sum of LOAN_VALUE, open loans                 | $ #,0
 // [Collateral Held]      | sum of COLLATERAL_VALUE, open loans           | $ #,0
 // [Coverage %]           | [Collateral Held] / [Open Exposure]           | 0.0%
+// [Min Coverage]         | 1.02 (102%), the minimum collateral level     | 0.0%
 // [Loans Below Min]      | open loans with coverage < 102%               | #,0
 // [Collateral Shortfall] | sum of 1.02 * LOAN_VALUE - COLLATERAL_VALUE   | $ #,0
 //                        | over loans below minimum                      |
@@ -29,8 +34,96 @@
 
 // ---- Revenue ----
 
+// Base measure: everything revenue-related builds on this one
+Total Revenue =
+SUM ( V_DAILY_FEES[DAILY_FEE] )
+
+// Month-to-date; needs DIM_DATE marked as the date table
+Revenue MTD =
+TOTALMTD ( [Total Revenue], DIM_DATE[DATE_KEY] )
+
+// Same filter context shifted back one month
+Revenue Prev Month =
+CALCULATE ( [Total Revenue], DATEADD ( DIM_DATE[DATE_KEY], -1, MONTH ) )
+
+// Only defined when exactly one month is in context (month axis, table row, slicer).
+// With the whole year in context DATEADD would compare 12 months with 11: meaningless.
+Revenue MoM % =
+IF (
+    HASONEVALUE ( DIM_DATE[YEAR_MONTH] ),
+    VAR CurrentRevenue = [Total Revenue]
+    VAR PrevRevenue = [Revenue Prev Month]
+    RETURN
+        DIVIDE ( CurrentRevenue - PrevRevenue, PrevRevenue )
+)
+
+// KPI card: latest complete month vs the month before it, whatever the page filters
+Revenue MoM % Last Full Month =
+VAR LastDate = CALCULATE ( MAX ( DIM_DATE[DATE_KEY] ), ALL ( DIM_DATE ) )
+VAR LastFullMonthEnd = EOMONTH ( LastDate, -1 )
+VAR LastFullMonthStart = EOMONTH ( LastDate, -2 ) + 1
+VAR PrevMonthEnd = EOMONTH ( LastDate, -2 )
+VAR PrevMonthStart = EOMONTH ( LastDate, -3 ) + 1
+VAR CurrentRevenue =
+    CALCULATE ( [Total Revenue], DATESBETWEEN ( DIM_DATE[DATE_KEY], LastFullMonthStart, LastFullMonthEnd ) )
+VAR PrevRevenue =
+    CALCULATE ( [Total Revenue], DATESBETWEEN ( DIM_DATE[DATE_KEY], PrevMonthStart, PrevMonthEnd ) )
+RETURN
+    DIVIDE ( CurrentRevenue - PrevRevenue, PrevRevenue )
+
 
 // ---- Utilisation ----
 
+// Open position, as of today: FACT_LOAN has no relationship to DIM_DATE
+On Loan Qty =
+COALESCE ( CALCULATE ( SUM ( FACT_LOAN[QUANTITY] ), FACT_LOAN[STATUS] = "OPEN" ), 0 )   -- 0 like the SQL view
+
+Lendable Qty =
+SUM ( DIM_SECURITY[LENDABLE_QTY] )
+
+Utilisation % =
+DIVIDE ( [On Loan Qty], [Lendable Qty] )
+
 
 // ---- Risk ----
+
+Open Exposure =
+CALCULATE ( SUM ( FACT_LOAN[LOAN_VALUE] ), FACT_LOAN[STATUS] = "OPEN" )
+
+Collateral Held =
+CALCULATE ( SUM ( FACT_LOAN[COLLATERAL_VALUE] ), FACT_LOAN[STATUS] = "OPEN" )
+
+// Aggregate coverage: sum of collateral / sum of exposure (not an average of ratios)
+Coverage % =
+DIVIDE ( [Collateral Held], [Open Exposure] )
+
+// Single home for the 102% threshold (docs/data-model.md)
+Min Coverage =
+1.02
+
+// Loan-level test written as a multiplication: no division, so no BLANK when LOAN_VALUE = 0
+Loans Below Min =
+COALESCE (
+    COUNTROWS (
+        FILTER (
+            FACT_LOAN,
+            FACT_LOAN[STATUS] = "OPEN"
+                && FACT_LOAN[COLLATERAL_VALUE] < [Min Coverage] * FACT_LOAN[LOAN_VALUE]
+        )
+    ),
+    0
+)
+
+// Margin-call amount: top-up needed to bring each below-minimum loan back to 102%
+Collateral Shortfall =
+COALESCE (
+    SUMX (
+        FILTER (
+            FACT_LOAN,
+            FACT_LOAN[STATUS] = "OPEN"
+                && FACT_LOAN[COLLATERAL_VALUE] < [Min Coverage] * FACT_LOAN[LOAN_VALUE]
+        ),
+        [Min Coverage] * FACT_LOAN[LOAN_VALUE] - FACT_LOAN[COLLATERAL_VALUE]
+    ),
+    0
+)
