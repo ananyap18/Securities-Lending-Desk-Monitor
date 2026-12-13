@@ -15,7 +15,7 @@ Who does it: **[you]** = you, in a UI or account · **[agent]** = the agent · *
 - [x] Python env **[you]** (works on system Python 3.9.6; imports OK. Upgrade to 3.11+ before deploy if anything breaks)
       `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
       (if the Snowflake package fails to install, use Python 3.11 or 3.12)
-- [ ] Snowflake: log in, or start a free trial. Note your account identifier and warehouse name **[you]**
+- [x] Snowflake: log in, or start a free trial. Note your account identifier and warehouse name **[you]**
 - [x] Choose the Power BI route: **Power BI in the browser** (D-003) **[you]**
 - [ ] Sign in at app.powerbi.com with a college or work email (a Gmail/Outlook address won't work; use a Microsoft 365 trial "onmicrosoft" account if needed) **[you]**
 
@@ -25,8 +25,8 @@ Who does it: **[you]** = you, in a UI or account · **[agent]** = the agent · *
 
 ## Phase 1: Data (15 min) → `sql/00_setup.sql`
 
-- [ ] Run `sql/00_setup.sql` in a Snowflake worksheet (Run All) **[you]**
-- [ ] Final query shows 200 / 12 / 365 / 20,000 rows and about 2,500 open loans **[you]**
+- [x] Run `sql/00_setup.sql` in a Snowflake worksheet (Run All) **[you]**
+- [x] Final query shows 200 / 12 / 365 / 20,000 rows and about 2,500 open loans **[you]**
 - [ ] Save a screenshot of the counts to `docs/screenshots/01-data-counts.png` **[you]**
 
 **Done when:** all five tables exist in `SECLENDING.DESK` and the counts match.
@@ -37,9 +37,9 @@ Who does it: **[you]** = you, in a UI or account · **[agent]** = the agent · *
 
 For each view: write it, run it, run its check in `sql/99_checks.sql` (no rows = pass), then get it reviewed by `sql-reviewer`.
 
-- [ ] `V_DAILY_FEES`: one row per loan per accrual day, with DAILY_FEE **[pair]**
-- [ ] `V_UTILISATION`: per security, quantity on loan vs lendable **[pair]**
-- [ ] `V_BORROWER_RISK`: per borrower exposure, coverage and collateral shortfall **[pair]**
+- [x] `V_DAILY_FEES`: one row per loan per accrual day, with DAILY_FEE **[pair]**
+- [x] `V_UTILISATION`: per security, quantity on loan vs lendable **[pair]**
+- [x] `V_BORROWER_RISK`: per borrower exposure, coverage and collateral shortfall **[pair]**
 - [ ] `V_TOP_EARNERS`: last 30 days' revenue, top 5 per sector (`RANK` + `QUALIFY`) **[pair]**
 - [ ] `V_MONTHLY_REVENUE`: monthly revenue with month-on-month change (`LAG`) **[pair]**
 - [ ] All checks C1–C12 in `sql/99_checks.sql` return no rows **[you]**

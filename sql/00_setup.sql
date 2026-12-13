@@ -14,6 +14,8 @@ USE SCHEMA SECLENDING.DESK;
 -- ---------------------------------------------------------------------
 -- 1. Securities: 200 names. IDs 1-30 are "HOT" (hard to borrow, high fees),
 --    the rest are "GC" (general collateral, low fees).
+--    HOT names get a larger lendable pool (4-8M) so heavy demand stays
+--    under 100% utilisation: a lender can't lend more than it holds (D-006).
 -- ---------------------------------------------------------------------
 CREATE OR REPLACE TABLE DIM_SECURITY AS
 WITH ids AS (
@@ -31,7 +33,9 @@ SELECT
         0, 'US', 1, 'UK', 2, 'DE', 3, 'JP', 4, 'IN', 5, 'FR')
                                                           AS COUNTRY,
     ROUND(UNIFORM(10::FLOAT, 500::FLOAT, RANDOM()), 2)    AS PRICE,
-    UNIFORM(2000000, 6000000, RANDOM())                   AS LENDABLE_QTY,
+    IFF(ID <= 30,
+        UNIFORM(4000000, 8000000, RANDOM()),
+        UNIFORM(2000000, 6000000, RANDOM()))              AS LENDABLE_QTY,
     IFF(ID <= 30, 'HOT', 'GC')                            AS DEMAND_TIER
 FROM ids;
 

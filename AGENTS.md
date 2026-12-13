@@ -31,7 +31,7 @@ Link to that file; don't restate its formulas elsewhere.
 | `docs/` | Data model, decision log, interview prep, screenshots |
 | `.agents/skills/` | Project skills (the canonical copies). `.claude/skills/` links here |
 | `.claude/agents/` | Reviewer subagents (installed by `scripts/setup-harness.sh`) |
-| `scripts/` | `setup-harness.sh`: one-time Claude Code setup |
+| `scripts/` | `setup-harness.sh`: one-time Claude Code setup. `run_sql.py`: run SQL files and checks against Snowflake |
 
 ## How to work in this repo
 
@@ -55,7 +55,7 @@ Link to that file; don't restate its formulas elsewhere.
 - SQL scripts must be re-runnable (`CREATE OR REPLACE`). Every view needs a check in `sql/99_checks.sql`.
 - Never build SQL by string formatting user input. Use bind parameters.
 - Formulas come only from `docs/data-model.md`. To change one, change it there first and log the change in `docs/decisions.md`.
-- Agents can't reach Snowflake or Power BI from here. Ask the owner for results such as row counts, errors or screenshots. Never assume a step worked.
+- Agents can run SQL and checks against Snowflake with `.venv/bin/python scripts/run_sql.py` (a file, `--checks C1-C8`, or `-q "..."`; D-007). Run checks after every view change and report PASS/FAIL. Agents can't reach Power BI: ask the owner for screenshots there. Never assume a step worked.
 
 ## Environment
 
