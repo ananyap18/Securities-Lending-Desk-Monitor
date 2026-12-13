@@ -10,9 +10,9 @@ Who does it: **[you]** = you, in a UI or account · **[agent]** = the agent · *
 ## Phase 0: Setup (30 min)
 
 - [x] Project folder, agent harness, skills and this TODO **[agent]**
-- [ ] Install the Claude Code harness: `cd ~/Projects/seclending-desk-monitor && bash scripts/setup-harness.sh` **[you]**
-- [ ] Git: `git init && git add . && git commit -m "phase0: project scaffold"` **[you]**
-- [ ] Python env **[you]**
+- [x] Install the Claude Code harness: `cd ~/Projects/seclending-desk-monitor && bash scripts/setup-harness.sh` **[you]**
+- [x] Git: `git init && git add . && git commit -m "phase0: project scaffold"` **[you]**
+- [x] Python env **[you]** (works on system Python 3.9.6; imports OK. Upgrade to 3.11+ before deploy if anything breaks)
       `python3 -m venv .venv && source .venv/bin/activate && pip install -r requirements.txt`
       (if the Snowflake package fails to install, use Python 3.11 or 3.12)
 - [ ] Snowflake: log in, or start a free trial. Note your account identifier and warehouse name **[you]**

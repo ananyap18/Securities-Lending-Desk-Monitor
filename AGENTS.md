@@ -24,6 +24,7 @@ Link to that file; don't restate its formulas elsewhere.
 | Path | What lives there |
 |---|---|
 | `TODO.md` | The execution checklist and the single record of progress |
+| `history.md` | Session log for agent context: state found, what was verified, open issues, next step |
 | `sql/` | Numbered SQL scripts, run in order in a Snowflake worksheet |
 | `app/` | Streamlit app (runs locally and in Streamlit in Snowflake) |
 | `powerbi/` | DAX measures (`measures.dax`), report spec, and the saved report |
@@ -34,7 +35,7 @@ Link to that file; don't restate its formulas elsewhere.
 
 ## How to work in this repo
 
-1. Read `TODO.md` first. Work on the first unchecked item, unless the owner says otherwise.
+1. Read `TODO.md` and the latest entry in `history.md` first. Work on the first unchecked item, unless the owner says otherwise.
 2. Load the matching skill before you touch a component:
    - SQL or any Snowflake object: `snowflake-sql`
    - Power BI model, DAX or report pages: `powerbi-dax`
@@ -44,6 +45,7 @@ Link to that file; don't restate its formulas elsewhere.
 3. Build one piece at a time, and keep each step small enough to verify in under 5 minutes.
 4. Work as a pair. For every piece of code an agent writes, explain *why* in 2–3 lines, so the owner can defend it in an interview. The owner runs everything in Snowflake and Power BI and reports back the results.
 5. After each item, run the `checkpoint` skill: tick the item in `TODO.md`, log decisions and add interview talking points.
+6. At the end of every work chunk, update `history.md`: append to today's entry, or start a new dated entry.
 
 ## Hard rules
 
