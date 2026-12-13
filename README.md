@@ -103,7 +103,8 @@ The checks compare against the calendar that `00_setup.sql` builds. If you come 
 | Path | Contents |
 |---|---|
 | `sql/` | `00_setup.sql` (schema and synthetic data), `01_views.sql` (reporting views), `02_deploy_app.sql` (deploy), `99_checks.sql` (tests C1–C12) |
-| `app/` | `streamlit_app.py` (UI), `queries.py` (all SQL), `environment.yml` (Snowflake packages) |
+| `app/` | `streamlit_app.py` (UI), `queries.py` (all SQL) |
+| `deploy/snowflake/` | `environment.yml`: package pins for Streamlit in Snowflake (kept out of `app/` so Community Cloud uses `requirements.txt`, D-014) |
 | `scripts/` | `run_sql.py`: run SQL files and checks from the terminal |
 | `docs/` | `data-model.md` (rules), `decisions.md` (decision log), `interview-prep.md`, `screenshots/` |
 | `powerbi/` | DAX measure design and report spec (reference; not deployed, D-009) |
