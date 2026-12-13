@@ -62,4 +62,9 @@ Filled in as we go: the `checkpoint` skill adds talking points, and `interview-d
 
 ### Phase 5: GenAI
 
+- **Built:** a "Generate desk summary" button. It sends the KPIs, already computed by the governed views, to Cortex `AI_COMPLETE` for a 3-sentence note to the desk head. The LLM writes prose but never computes numbers: it gets fixed figures and is told not to recalculate.
+- **Trade-off:** the trial account refuses Cortex, so the app falls back to a deterministic template from the same facts and shows which source it used. It degrades gracefully instead of hiding the feature, and the same code uses the LLM on a paid account (D-013).
+- **Gotcha:** Streamlit markdown read `$768.5m ... $30.0m` as a LaTeX formula, so dollar signs are escaped. Results are cached per set of facts, so repeat clicks don't cost credits.
+- **With more time:** a "numbers check" that rejects any LLM output containing a figure not in the facts list.
+
 ## Weak spots to revisit

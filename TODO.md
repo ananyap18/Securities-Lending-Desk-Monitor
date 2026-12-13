@@ -80,8 +80,8 @@ For each view: write it, run it, run its check in `sql/99_checks.sql` (no rows =
 
 ## Phase 5: Bonus GenAI (optional, 30–45 min)
 
-- [ ] Check whether Snowflake Cortex LLM functions are available in your account and region **[you]**
-- [ ] "Desk summary" button: send today's KPIs to the LLM and show a 3-sentence commentary **[pair]**
+- [x] Check whether Snowflake Cortex LLM functions are available in your account and region (not on trial accounts: AI_COMPLETE, CORTEX.COMPLETE and SUMMARIZE are all refused; D-013) **[agent]**
+- [x] "Desk summary" button: send today's KPIs to the LLM and show a 3-sentence commentary, with a rule-based fallback when Cortex is refused (D-013) **[pair]**
 
 **Done when:** the summary shows in the app. Skip this phase if Cortex isn't available.
 

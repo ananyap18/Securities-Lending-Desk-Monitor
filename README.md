@@ -30,6 +30,8 @@ Snowflake  SECLENDING.DESK
 |---|---|
 | ![Collateral](docs/screenshots/04-overview-collateral.png) | ![Demand](docs/screenshots/05-overview-demand.png) |
 
+**Desk summary:** a button on the Overview turns the KPIs into a 3-sentence note for the desk head. It calls Snowflake Cortex (`AI_COMPLETE`) when the account allows it. The model only gets figures already computed by the views and is told not to recalculate them. On a trial account, where Cortex is unavailable, it falls back to a rule-based summary from the same figures, and the caption says which source was used (D-013).
+
 **Desk Ops:** filter by borrower, sector or demand tier, then work the list of open loans below 102% coverage (largest shortfall first). Logging a margin call or recall writes to `RECALL_LOG` and shows up straight away in Recent actions.
 
 ![Desk Ops: log an action](docs/screenshots/06-desk-ops.png)
@@ -112,7 +114,7 @@ With more time I would:
 - **Use a least-privilege role** for the app (read on views, insert on `RECALL_LOG` only) instead of `ACCOUNTADMIN`.
 - **Add row-level security by region** with a row access policy.
 - **Make `V_DAILY_FEES` a dynamic table** if dashboards get slow (it has about 830k rows today).
-- **Add an AI desk summary** with Snowflake Cortex: a short daily commentary on the KPIs.
+- **Validate LLM output**: reject a Cortex summary that mentions any figure not in the facts it was given.
 - **Build a Power BI version** of the Overview on the same views, once a tenant allows it.
 
 ---

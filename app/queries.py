@@ -258,3 +258,25 @@ def log_action(loan_id, action, reason):
         params=[int(loan_id), action, reason],
     ).collect()
     loans_below_min.clear()   # LAST_ACTION column changed
+
+
+# ============================================================================
+# Desk summary (Cortex)
+# ============================================================================
+CORTEX_MODEL = "mistral-large2"
+
+
+def cortex_complete(prompt, model=CORTEX_MODEL):
+    """Ask a Cortex LLM for text. Returns None when Cortex isn't available on the
+    account (e.g. trial accounts), so the caller can fall back gracefully.
+    The model name and prompt travel as bind parameters, like any other input."""
+    from snowflake.snowpark.exceptions import SnowparkSQLException
+
+    try:
+        out = _run("SELECT AI_COMPLETE(?, ?) AS RESPONSE", [model, prompt])
+        val = out.iloc[0, 0]
+        if val is None or (isinstance(val, float) and val != val):   # NULL from the LLM
+            return None
+        return str(val).strip() or None
+    except SnowparkSQLException:
+        return None
