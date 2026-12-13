@@ -57,7 +57,7 @@ For each view: write it, run it, run its check in `sql/99_checks.sql` (no rows =
 - [x] Borrower risk section: coverage by borrower with a 102% line, risk table with shortfall highlighted **[agent]**
 - [x] Securities section: top earners per sector, utilisation by tier and sector **[agent]**
 - [x] Check 2 numbers against SQL (total revenue, collateral shortfall) **[agent]**
-- [ ] Owner opens the app and screenshots the Overview tab to `docs/screenshots/` **[you]**
+- [x] Owner opens the app and screenshots the Overview tab to `docs/screenshots/` (03–05, from the deployed app, cropped to the app area) **[pair]**
 
 **Done when:** the Overview tab renders with no empty charts and the 2 spot-checks match SQL.
 
@@ -72,7 +72,7 @@ For each view: write it, run it, run its check in `sql/99_checks.sql` (no rows =
 - [x] Action form: pick a loan, choose RECALL or MARGIN CALL, enter a reason. It inserts into `RECALL_LOG` with bind parameters **[pair]**
 - [x] Table of recent actions from `RECALL_LOG` **[pair]**
 - [x] `app-reviewer` pass **[agent]**
-- [ ] Deploy to Streamlit in Snowflake and confirm it runs there **[you]**
+- [x] Deploy to Streamlit in Snowflake and confirm it runs there (`sql/02_deploy_app.sql`, warehouse runtime; action RECALL_ID 101 logged from the deployed app) **[pair]**
 
 **Done when:** an action submitted in the *deployed* app appears in `SELECT * FROM SECLENDING.DESK.RECALL_LOG`.
 
@@ -89,7 +89,7 @@ For each view: write it, run it, run its check in `sql/99_checks.sql` (no rows =
 
 ## Phase 6: Ship (45 min)
 
-- [ ] Final README: problem, architecture, screenshots, how to run, next steps **[pair]**
+- [x] Final README: problem, architecture, screenshots, how to run, next steps **[pair]**
 - [x] Push to a public GitHub repo: github.com/ananyap18/Securities-Lending-Desk-Monitor **[pair]**
 - [x] Confirm no secrets were committed: history scanned and redacted before the first push (no keys or tokens; Snowflake user, account and Gmail removed) **[agent]**
 - [ ] Optional: LinkedIn post with 2 screenshots **[you]**
