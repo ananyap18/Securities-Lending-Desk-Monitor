@@ -7,6 +7,8 @@ Two tabs on one governed data layer (SECLENDING.DESK):
 Business rules live in docs/data-model.md and are implemented in the SQL views.
 """
 
+import os
+
 import altair as alt
 import pandas as pd
 import streamlit as st
@@ -21,6 +23,19 @@ RISK_RED = "#d62728"
 MIN_COVERAGE = 1.02  # display only (reference line); the SQL holds the rule itself
 ACTIONS = ["MARGIN CALL", "RECALL"]
 MAX_REASON = 500
+# Public demo (Streamlit Community Cloud, D-014): no write-back UI, no usernames.
+# The real control is the DESK_VIEWER role, which has no INSERT; this just keeps the UI honest.
+def _read_only():
+    flag = os.environ.get("DESK_READ_ONLY")
+    if flag is None:
+        try:
+            flag = st.secrets.get("DESK_READ_ONLY")
+        except Exception:   # no secrets file at all (e.g. Streamlit in Snowflake)
+            flag = None
+    return str(flag or "").strip().lower() in ("1", "true", "yes")
+
+
+READ_ONLY = _read_only()
 
 
 # ---- Formatting helpers: NULL-safe, so an empty filter never crashes a card ----
@@ -336,6 +351,10 @@ def render_ops():
 
         # --- Action form ------------------------------------------------------
         st.subheader("Log an action")
+        if READ_ONLY:
+            st.info("Read-only public demo. In the desk's own deployment this form logs a margin call "
+                    "or recall to RECALL_LOG; this copy's database role can only read.")
+    if not below.empty and not READ_ONLY:
         labels = {
             int(r.LOAN_ID): f"{r.LOAN_ID} · {r.BORROWER_NAME} · {r.TICKER} · shortfall {money(r.SHORTFALL)}"
             for r in below.itertuples()
@@ -367,6 +386,8 @@ def render_ops():
     # --- Recent actions -----------------------------------------------------
     st.subheader("Recent actions")
     log = q.recent_actions()
+    if READ_ONLY:
+        log = log.drop(columns=["REQUESTED_BY"])   # don't publish Snowflake usernames
     if log.empty:
         st.info("No actions logged yet.")
     else:
@@ -387,6 +408,9 @@ def render_ops():
 
 
 st.title("Securities Lending Desk Monitor")
+if READ_ONLY:
+    st.caption("Public read-only demo on synthetic data. Source: "
+               "[github.com/ananyap18/Securities-Lending-Desk-Monitor](https://github.com/ananyap18/Securities-Lending-Desk-Monitor)")
 overview_tab, ops_tab = st.tabs(["Desk Overview", "Desk Ops"])
 with overview_tab:
     render_overview()

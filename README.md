@@ -6,6 +6,8 @@ This project builds both on **one governed Snowflake data layer**: a star schema
 
 > All data is synthetic, generated inside Snowflake by `sql/00_setup.sql`. Borrower names are fictional.
 
+**Live demo (read-only):** LIVE_DEMO_URL. It runs on a Snowflake trial, so if the link has stopped working, the screenshots below show the same app.
+
 ![Desk Overview: how is the desk earning?](docs/screenshots/03-overview-earning.png)
 
 ## Architecture
@@ -66,6 +68,7 @@ The full log, with alternatives considered, is in [`docs/decisions.md`](docs/dec
 - **Watch the database/pandas boundary.** Snowflake `NUMBER` arrives in pandas as `Decimal`, which made a chart show 40,000,000%. Chart and maths columns are cast with `::FLOAT` in SQL.
 - **Charts that don't mislead.** Coverage sits in a narrow 103–106% band, so it's a dot plot with a 102% reference line rather than bars on a cut-off axis. HOT/GC colours are fixed on every chart, and red is used only for risk.
 - **Key-pair auth, no passwords.** Local runs and scripts connect with an RSA key pair kept outside the repo (D-007).
+- **A public demo that can't write.** The public copy on Streamlit Community Cloud logs in as a key-pair service user whose role only has SELECT, on its own warehouse capped at 5 credits a month. Snowflake refuses its INSERTs whatever the UI does (D-014).
 - **Repeatable deploy.** `sql/02_deploy_app.sql` uploads the app to a stage and runs `CREATE STREAMLIT` on the warehouse runtime, with packages pinned to the tested versions (D-012).
 - **Why no Power BI.** The plan was Power BI for reporting, but my Microsoft tenant blocked self-service sign-up. I built the reporting in Streamlit on the same views instead (D-009). The reviewed DAX measures are kept in [`powerbi/measures.dax`](powerbi/measures.dax) as the metric design.
 
@@ -111,7 +114,7 @@ The checks compare against the calendar that `00_setup.sql` builds. If you come 
 
 With more time I would:
 - **Roll the snapshot forward nightly** with a Snowflake task (calendar, statuses, collateral re-marks).
-- **Use a least-privilege role** for the app (read on views, insert on `RECALL_LOG` only) instead of `ACCOUNTADMIN`.
+- **Give the desk app its own least-privilege role** (read on views, insert on `RECALL_LOG` only) instead of `ACCOUNTADMIN`. The public demo already does this with a SELECT-only role (D-014).
 - **Add row-level security by region** with a row access policy.
 - **Make `V_DAILY_FEES` a dynamic table** if dashboards get slow (it has about 830k rows today).
 - **Validate LLM output**: reject a Cortex summary that mentions any figure not in the facts it was given.

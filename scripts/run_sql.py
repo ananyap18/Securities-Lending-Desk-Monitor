@@ -23,8 +23,19 @@ CHECKS = REPO / "sql" / "99_checks.sql"
 MAX_ROWS = 25
 
 
-def connect():
-    cfg = toml.load(SECRETS)["connections"]["snowflake"]
+PUBLIC_IDENTITY = {   # read-only demo identity from sql/03_public_viewer.sql (D-014)
+    "user": "DESK_PUBLIC_APP",
+    "role": "DESK_VIEWER",
+    "warehouse": "DESK_PUBLIC_WH",
+    "private_key_file": str(Path("~/.snowflake/desk_public_rsa_key.p8").expanduser()),
+}
+
+
+def connect(as_public=False):
+    cfg = dict(toml.load(SECRETS)["connections"]["snowflake"])
+    if as_public:
+        cfg.update(PUBLIC_IDENTITY)
+        cfg.pop("password", None)
     params = {k: cfg[k] for k in ("account", "user", "role", "warehouse", "database", "schema") if k in cfg}
     if "private_key_file" in cfg:
         params["authenticator"] = "SNOWFLAKE_JWT"
@@ -103,11 +114,13 @@ def main():
     ap.add_argument("file", nargs="?", help="SQL file to run, statement by statement")
     ap.add_argument("--checks", help="check IDs from sql/99_checks.sql, e.g. C1-C8 or C7,C8")
     ap.add_argument("-q", "--query", help="a single ad hoc query")
+    ap.add_argument("--as-public", action="store_true",
+                    help="connect as the read-only public demo user (DESK_PUBLIC_APP)")
     args = ap.parse_args()
     if not (args.file or args.checks or args.query):
         ap.error("give a file, --checks or -q")
 
-    conn = connect()
+    conn = connect(as_public=args.as_public)
     try:
         try:
             conn.cursor().execute("USE SCHEMA SECLENDING.DESK")

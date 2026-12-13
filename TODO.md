@@ -87,6 +87,15 @@ For each view: write it, run it, run its check in `sql/99_checks.sql` (no rows =
 
 ---
 
+## Phase 5b: Public demo link (D-014)
+
+- [x] Read-only role `DESK_VIEWER`, service user `DESK_PUBLIC_APP` (key pair), warehouse `DESK_PUBLIC_WH` with a 5-credit monthly cap (`sql/03_public_viewer.sql`). Reads verified and INSERT refused **[agent]**
+- [x] App read-only mode (`DESK_READ_ONLY`): no action form, no usernames. Checked in the browser **[agent]**
+- [ ] Deploy on share.streamlit.io with the secrets from `~/.snowflake/desk_public_streamlit_secrets.toml` **[you]**
+- [ ] Put the live URL in the README **[agent]**
+
+---
+
 ## Phase 6: Ship (45 min)
 
 - [x] Final README: problem, architecture, screenshots, how to run, next steps **[pair]**
