@@ -1,0 +1,36 @@
+// =====================================================================
+// measures.dax: the source of truth for every Power BI measure
+// Write the measures here first, run dax-reviewer, then paste them into Power BI.
+// Definitions: docs/data-model.md   Patterns: .agents/skills/powerbi-dax
+// =====================================================================
+//
+// Catalogue: name | definition | format
+//
+// ---- Revenue (V_DAILY_FEES; responds to date filters) ----------------
+// [Total Revenue]        | sum of DAILY_FEE                              | $ #,0
+// [Revenue MTD]          | month-to-date [Total Revenue]                 | $ #,0
+// [Revenue Prev Month]   | [Total Revenue] for the previous month        | $ #,0
+// [Revenue MoM %]        | change vs the previous month                  | 0.0%
+//
+// ---- Utilisation (FACT_LOAN open loans; as of today) -----------------
+// [On Loan Qty]          | sum of QUANTITY where STATUS = "OPEN"         | #,0
+// [Lendable Qty]         | sum of DIM_SECURITY[LENDABLE_QTY]             | #,0
+// [Utilisation %]        | [On Loan Qty] / [Lendable Qty]                | 0.0%
+//
+// ---- Risk (FACT_LOAN open loans; as of today) ------------------------
+// [Open Exposure]        | sum of LOAN_VALUE, open loans                 | $ #,0
+// [Collateral Held]      | sum of COLLATERAL_VALUE, open loans           | $ #,0
+// [Coverage %]           | [Collateral Held] / [Open Exposure]           | 0.0%
+// [Loans Below Min]      | open loans with coverage < 102%               | #,0
+// [Collateral Shortfall] | sum of 1.02 * LOAN_VALUE - COLLATERAL_VALUE   | $ #,0
+//                        | over loans below minimum                      |
+//
+// =====================================================================
+
+// ---- Revenue ----
+
+
+// ---- Utilisation ----
+
+
+// ---- Risk ----

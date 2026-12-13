@@ -1,0 +1,17 @@
+{
+  "permissions": {
+    "deny": [
+      "Read(./.streamlit/secrets.toml)",
+      "Read(./**/*.p8)",
+      "Read(./**/*.pem)",
+      "Read(./.env)"
+    ],
+    "allow": [
+      "Bash(git status)",
+      "Bash(git diff:*)",
+      "Bash(git log:*)",
+      "Bash(python3 -m py_compile:*)",
+      "Bash(bash scripts/setup-harness.sh)"
+    ]
+  }
+}

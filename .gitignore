@@ -1,0 +1,22 @@
+# Python
+.venv/
+__pycache__/
+*.pyc
+
+# Secrets: never commit
+.streamlit/secrets.toml
+*.p8
+*.pem
+.env
+
+# Claude Code local overrides
+.claude/settings.local.json
+
+# OS / editors
+.DS_Store
+.vscode/
+.idea/
+
+# Power BI project caches
+**/.pbi/cache.abf
+**/.pbi/localSettings.json
