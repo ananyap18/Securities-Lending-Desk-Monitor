@@ -90,8 +90,8 @@ For each view: write it, run it, run its check in `sql/99_checks.sql` (no rows =
 ## Phase 6: Ship (45 min)
 
 - [ ] Final README: problem, architecture, screenshots, how to run, next steps **[pair]**
-- [ ] Push to a public GitHub repo **[you]**
-- [ ] Confirm no secrets were committed: `git log -p | grep -iE "password|private_key|BEGIN"` returns nothing **[you]**
+- [x] Push to a public GitHub repo: github.com/ananyap18/Securities-Lending-Desk-Monitor **[pair]**
+- [x] Confirm no secrets were committed: history scanned and redacted before the first push (no keys or tokens; Snowflake user, account and Gmail removed) **[agent]**
 - [ ] Optional: LinkedIn post with 2 screenshots **[you]**
 
 ---
