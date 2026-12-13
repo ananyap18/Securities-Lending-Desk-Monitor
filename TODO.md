@@ -91,8 +91,8 @@ For each view: write it, run it, run its check in `sql/99_checks.sql` (no rows =
 
 - [x] Read-only role `DESK_VIEWER`, service user `DESK_PUBLIC_APP` (key pair), warehouse `DESK_PUBLIC_WH` with a 5-credit monthly cap (`sql/03_public_viewer.sql`). Reads verified and INSERT refused **[agent]**
 - [x] App read-only mode (`DESK_READ_ONLY`): no action form, no usernames. Checked in the browser **[agent]**
-- [ ] Deploy on share.streamlit.io with the secrets from `~/.snowflake/desk_public_streamlit_secrets.toml` **[you]**
-- [ ] Put the live URL in the README **[agent]**
+- [x] Deploy on share.streamlit.io with the secrets from `~/.snowflake/desk_public_streamlit_secrets.toml` (Python 3.11) **[you]**
+- [x] Put the live URL in the README: https://securities-lending-desk-monitor.streamlit.app/ **[agent]**
 
 ---
 

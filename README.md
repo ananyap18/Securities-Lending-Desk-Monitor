@@ -6,7 +6,7 @@ This project builds both on **one governed Snowflake data layer**: a star schema
 
 > All data is synthetic, generated inside Snowflake by `sql/00_setup.sql`. Borrower names are fictional.
 
-**Live demo (read-only):** LIVE_DEMO_URL. It runs on a Snowflake trial, so if the link has stopped working, the screenshots below show the same app.
+**Live demo (read-only):** **https://securities-lending-desk-monitor.streamlit.app/** It runs on a Snowflake trial, so if the link has stopped working, the screenshots below show the same app.
 
 ![Desk Overview: how is the desk earning?](docs/screenshots/03-overview-earning.png)
 
